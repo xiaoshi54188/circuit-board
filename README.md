@@ -5,10 +5,11 @@
 把一整套红石逻辑电路做进**一块 2×2 方块大的电路板**里：在板子上画线路、插零件，板边会自动长出针脚，
 再用电线 / 跳线把针脚接到别的电路板、红石灯、门、活塞、红石粉上。
 
-一个仓库里放了两个**互相独立**的工程，源码逻辑相同，只是照各自游戏版本的 API 改写过，可以单独编译。
+一个仓库里放了三个**互相独立**的工程，源码逻辑相同，只是照各自游戏版本的 API 改写过，可以单独编译。
 
 | 目录 | 对应游戏 | 加载器 / 构建插件 | JDK |
 | --- | --- | --- | --- |
+| [`26.3/`](26.3) | Minecraft 26.3 | NeoForge 26.3.0.119 / ModDev 2.0.149 | 25 |
 | [`26.2/`](26.2) | Minecraft 26.2（快照） | NeoForge 26.2.0.76 / ModDev 2.0.146 | 25 |
 | [`1.21.1/`](1.21.1) | Minecraft 1.21.1 | NeoForge 21.1.252 / ModDev 2.0.148 | 21 |
 
@@ -46,7 +47,7 @@
 先进入对应版本的目录，两个工程各自构建：
 
 ```bash
-cd 26.2        # 或 cd 1.21.1
+cd 26.3        # 或 cd 26.2 / 1.21.1
 ./gradlew build
 ```
 
@@ -57,7 +58,7 @@ cd 26.2        # 或 cd 1.21.1
 ```
 
 - 首次构建**必须联网**，ModDev 插件会去官方源下载对应版本的 Minecraft / NeoForge，耗时较长属正常。
-- `26.2/` 需要 JDK 25，`1.21.1/` 需要 JDK 21。`gradle.properties` 里已经写死了 toolchain 版本。
+- `26.3/` 与 `26.2/` 需要 JDK 25，`1.21.1/` 需要 JDK 21。`gradle.properties` 里已经写死了 toolchain 版本。
 - 仓库自带 `gradlew` 和 `gradle/wrapper/`，不用另外装 Gradle。
 
 ## 目录结构
@@ -73,7 +74,14 @@ circuit-board/
 │           ├── META-INF/neoforge.mods.toml
 │           ├── assets/circuit_board/    贴图、模型、方块状态、语言文件
 │           └── data/circuit_board/      recipes/、loot_tables/（复数）
-└── 26.2/                    Minecraft 26.2 工程（JDK 25）
+├── 26.2/                    Minecraft 26.2 工程（JDK 25）
+│   └── src/main/
+│       ├── java/cn/blockforge/generated/circuitboard/
+│       └── resources/
+│           ├── assets/circuit_board/    items/ 下是物品模型定义，另有 models/item/
+│           └── data/circuit_board/      recipe/、loot_table/（单数）
+└── 26.3/                    Minecraft 26.3 工程（JDK 25）
+    ├── PORTING.md           从 26.2 移植到 26.3 的逐条改动记录
     └── src/main/
         ├── java/cn/blockforge/generated/circuitboard/
         └── resources/
@@ -99,17 +107,19 @@ circuit-board/
 
 ### 两个版本的资源格式差异
 
-| 26.2 | 1.21.1 |
+| 26.2 / 26.3 | 1.21.1 |
 | --- | --- |
 | `assets/<ns>/items/*.json` 物品模型定义 | 没有这一层，直接 `models/item/*.json` |
 | `data/<ns>/recipe`、`loot_table`（单数） | `data/<ns>/recipes`、`loot_tables`（复数） |
 | 配方原料写成 `"G": "minecraft:gold_nugget"` | 写成 `"G": {"item": "minecraft:gold_nugget"}` |
-| `pack_format` 88 | 34（资源包）/ 48（数据包） |
+| `pack_format` 88（26.2）/ 97（26.3） | 34（资源包）/ 48（数据包） |
+
+26.3 的资源包格式是 `97.1`（`pack_format: 97`，`min_format: [97,0]`，`max_format: [97,1]`），数据包格式是 `121.0`。
 
 ## 已知限制
 
 - `1.21.1/` 只针对 1.21.1 + NeoForge 21.1.x；1.21.2 以上的 API 又变了，不能直接装。
-- `26.2/` 对应的 26.2 还是快照版本，NeoForge 与官方映射仍在变动，只保证和 **26.2.0.76** 一起能编过。
+- `26.3/` 只保证和 **NeoForge 26.3.0.119** 一起能编过；`26.2/` 对应的 26.2 还是快照版本，NeoForge 与官方映射仍在变动，只保证和 **26.2.0.76** 一起能编过。
 - 界面和渲染相关的问题只有客户端能测出来（自动构建只跑了服务端启动测试）。
 
 ## 反馈

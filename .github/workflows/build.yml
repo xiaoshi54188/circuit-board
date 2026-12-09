@@ -19,6 +19,8 @@ jobs:
             java: 21
           - dir: 26.2
             java: 25
+          - dir: 26.3
+            java: 25
 
     steps:
       - name: Checkout

@@ -2,6 +2,24 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
+## [26.3] - 2026-12-09
+
+### 新增
+
+- `26.3/` → Minecraft 26.3 + NeoForge 26.3.0.119（JDK 25，ModDev 2.0.149），从 26.2 工程移植，玩法与 26.2 一致。
+- `26.3/PORTING.md`：逐条记录 26.2 → 26.3 的版本配置与 API 改动。
+
+### 变更
+
+- 资源包格式 88 → 97.1，NeoForge 依赖下限 `[26.2,)` → `[26.3,)`。
+- `ServerPlayer.drop(ItemStack, boolean)` → 带 `Prediction.SERVER_ONLY` 的三参重载；`PushReaction.DESTROY` → `POPPED`。
+- 修正 26.3 SDL3 鼠标按钮码导致的 GUI 按钮无响应：左键 1 / 右键 3 归一化为面板沿用的 0 / 1。
+- CI 构建矩阵加入 `26.3`。
+
+### 验证
+
+- `./gradlew build` 通过，产物 `circuit_board-1.0.0-r31.jar`；未做客户端 / 服务端实机启动测试。
+
 ## [1.0.0] - 2026-11-20
 
 首个开源版本，同时提供两个游戏版本：

@@ -386,7 +386,8 @@ public class CopperWireItem extends Item {
     }
 
     private static CircuitBoardBlockEntity boardAt(Level level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof CircuitBoardBlockEntity board ? board : null;
+        return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof CircuitBoardBlockEntity board
+                ? board : null;
     }
 
     /** 这根针脚上是不是已经有一根「一样的目标、一样的接法」的线了。 */

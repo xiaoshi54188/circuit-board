@@ -2,6 +2,7 @@ package cn.blockforge.generated.circuitboard;
 
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -43,9 +44,17 @@ public final class ModNetwork {
                         context.enqueueWork(() -> openTerminalHandler.accept(payload)));
     }
 
+    private static boolean isBoardReachable(ServerPlayer player, BlockPos pos, double maxDistSqr) {
+        return player.distanceToSqr(pos.getX() + 1.0D, pos.getY() + 0.5D, pos.getZ() + 1.0D) <= maxDistSqr
+                && player.level().isLoaded(pos);
+    }
+
     /** 客户端改了一格，服务端校验后写进方块实体。 */
     private static void onEdit(BoardEditPayload payload, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!isBoardReachable(player, payload.pos(), 64.0D)) {
             return;
         }
         BlockEntity blockEntity = player.level().getBlockEntity(payload.pos());
@@ -56,9 +65,13 @@ public final class ModNetwork {
 
     /** 客户端在「选针脚」界面里点了针脚。 */
     private static void onWire(BoardWirePayload payload, IPayloadContext context) {
-        if (context.player() instanceof ServerPlayer player) {
-            CopperWireItem.onWireAction(player, payload.pos(), payload.pin(), payload.action(), payload.wire());
+        if (!(context.player() instanceof ServerPlayer player)) {
+            return;
         }
+        if (!isBoardReachable(player, payload.pos(), 100.0D)) {
+            return;
+        }
+        CopperWireItem.onWireAction(player, payload.pos(), payload.pin(), payload.action(), payload.wire());
     }
 
     /** 客户端在端子面板里点了「拆掉第 N 根线」。 */
@@ -67,7 +80,7 @@ public final class ModNetwork {
             return;
         }
         if (player.distanceToSqr(payload.pos().getX() + 0.5D, payload.pos().getY() + 0.5D,
-                payload.pos().getZ() + 0.5D) > 64.0D) {
+                payload.pos().getZ() + 0.5D) > 64.0D || !player.level().isLoaded(payload.pos())) {
             return;
         }
         if (player.level().getBlockEntity(payload.pos()) instanceof WireTerminalBlockEntity terminal) {
@@ -88,7 +101,8 @@ public final class ModNetwork {
                     return;
                 }
                 WireTerminalBlockEntity.Drive drive = drives.get(payload.index());
-                boolean onBoard = player.level().getBlockEntity(drive.board())
+                boolean onBoard = player.level().isLoaded(drive.board())
+                        && player.level().getBlockEntity(drive.board())
                         instanceof CircuitBoardBlockEntity board
                         && board.removeWireTo(drive.pin(), payload.pos());
                 if (!onBoard) {
@@ -103,6 +117,9 @@ public final class ModNetwork {
     /** 客户端在面板里用飞线点了两格（拉线 / 拆线）。 */
     private static void onFly(BoardFlyPayload payload, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!isBoardReachable(player, payload.pos(), 100.0D)) {
             return;
         }
         BlockEntity blockEntity = player.level().getBlockEntity(payload.pos());
